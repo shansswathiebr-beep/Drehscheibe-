@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Spin Wheel | Careermap Interface</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --bg-deep: #0a0e1a;
+            --bg-panel: rgba(10, 20, 40, 0.85);
+            --cyan: #00d4ff;
+            --cyan-dim: rgba(0, 212, 255, 0.3);
+            --accent: #ff3366;
+            --gold: #ffd700;
+            --text: #e0e6ed;
+            --text-dim: #8b92a8;
+            --border: rgba(0, 212, 255, 0.1);
+            --glass: rgba(16, 24, 48, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2a 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Matrix-Style Background Grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Trial Badge */
+        .trial-badge {
+            position: fixed;
+            top: 20px;
+            right: -35px;
+            background: var(--accent);
+            color: white;
+            padding: 8px 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transform: rotate(45deg);
+            z-index: 1001;
+            box-shadow: 0 4px 15px rgba(255, 51, 102, 0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Spin Counter Display */
+        .spin-counter {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--cyan);
+            border-radius: 8px;
+            padding: 10px 15px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--cyan);
+        }
+
+        .spin-counter span {
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .spin-counter.warning {
+            border-color: var(--accent);
+            color: var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Wasserzeichen */
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 6rem;
+            color: rgba(255, 255, 255, 0.02);
+            pointer-events: none;
+            z-index: 1000;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 15px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        .timestamp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            z-index: 100;
+            background: rgba(0,0,0,0.5);
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header Panel */
+        .header-panel {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .business-logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--cyan-dim), transparent);
+            border: 2px solid var(--cyan);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .business-type {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .event-info {
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 3px solid var(--cyan);
+            padding: 12px;
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Trial Info Box */
+        .trial-info {
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .trial-info strong {
+            color: var(--accent);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Wheel Container */
+        .wheel-container {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            margin: 0 auto 30px;
+            filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.2));
+        }
+
+        .wheel-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--cyan-dim);
+            border-radius: 50%;
+            padding: 10px;
+            background: radial-gradient(circle, rgba(0,212,255,0.05) 0%, transparent 70%);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Pointer */
+        .pointer {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 50px;
+            background: var(--cyan);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+            filter: drop-shadow(0 5px 15px rgba(0, 212, 255, 0.6));
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        .pointer::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        .center-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--bg-deep);
+            border: 3px solid var(--cyan);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(0,212,255,0.05));
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            backdrop-filter: blur(10px);
+        }
+
+        button:hover:not(:disabled) {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: var(--text-dim);
+            color: var(--text-dim);
+            position: relative;
+        }
+
+        button:disabled::after {
+            content: 'TRIAL ENDED';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.7rem;
+            color: var(--accent);
+            background: rgba(0,0,0,0.8);
+            padding: 2px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        button.secondary {
+            flex: 0.4;
+            border-color: var(--text-dim);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        /* Result Panel */
+        .result-panel {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            display: none;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+            border-left: 4px solid var(--cyan);
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .result-prize {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .result-code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.4);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin: 15px 0;
+            border: 1px dashed var(--cyan-dim);
+        }
+
+        .result-instruction {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* Trial End Panel */
+        .trial-end-panel {
+            background: linear-gradient(135deg, rgba(255,51,102,0.15), rgba(255,51,102,0.05));
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            display: none;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        .trial-end-panel.show {
+            display: block;
+        }
+
+        .trial-end-panel h3 {
+            color: var(--accent);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .trial-end-panel p {
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .contact-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .contact-btn:hover {
+            background: #ff5588;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 51, 102, 0.4);
+        }
+
+        /* Prize Legend */
+        .legend-panel {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .legend-title {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.95rem;
+        }
+
+        .legend-item:last-child {
+            border-bottom: none;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: inline-block;
+        }
+
+        .legend-prob {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan);
+            background: rgba(0,212,255,0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .qr-hint {
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            .watermark { font-size: 3rem; }
+            h1 { font-size: 1.3rem; }
+            .trial-badge { 
+                font-size: 0.65rem; 
+                padding: 6px 30px;
+                top: 10px;
+                right: -30px;
+            }
+            .spin-counter {
+                top: 10px;
+                left: 10px;
+                font-size: 0.8rem;
+                padding: 8px 12px;
+            }
+        }
+
+        /* Glow Animation for Win */
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(0, 212, 255, 0.8), 0 0 60px rgba(0, 212, 255, 0.4); }
+        }
+
+        .win-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="trial-badge">TRIAL VERSION</div>
+    
+    <div class="spin-counter" id="spinCounter">
+        DEMO: <span id="spinsLeft">10</span>/10
+    </div>
+
+    <div class="watermark">ரா சுவாதி</div>
+    <div class="timestamp" id="timestamp"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header-panel">
+            <div class="business-logo">🥙</div>
+            <h1 contenteditable="true">SIGGY'S KEBAP</h1>
+            <div class="business-type" contenteditable="true">Delmenhorst • Eröffnung</div>
+            <div class="event-info" contenteditable="true">
+                <strong>🎉 Eröffnungsaktion:</strong> Drehe am Rad und gewinne sofortige Preise! Einlösbar an der Theke in der Düsternortstraße.
+            </div>
+        </div>
+
+        <!-- Trial Info -->
+        <div class="trial-info" id="trialInfo">
+            <strong>🎯 Demo-Modus</strong>
+            Noch <span id="trialSpinsDisplay" style="color: var(--cyan); font-weight: 700;">10</span> kostenlose Test-Drehungen verfügbar
+        </div>
+
+        <!-- Wheel -->
+        <div class="wheel-container" id="wheelContainer">
+            <div class="pointer"></div>
+            <div class="wheel-outer">
+                <canvas id="wheel" width="340" height="340"></canvas>
+            </div>
+            <div class="center-hub">SPIN</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button id="spinBtn" onclick="spin()">Jetzt drehen</button>
+            <button class="secondary" onclick="resetWheel()">Reset</button>
+        </div>
+
+        <!-- Result -->
+        <div id="resultPanel" class="result-panel">
+            <div class="result-label">Gewonnen:</div>
+            <div class="result-prize" id="prizeText">-</div>
+            <div class="result-code" id="prizeCode">CODE: DX-2025</div>
+            <div class="result-instruction">
+                Screenshot machen oder Code notieren.<br>
+                Einlösbar bis <span id="validDate">31.12.2025</span>.
+            </div>
+        </div>
+
+        <!-- Trial End Panel (shown after 10 spins) -->
+        <div id="trialEndPanel" class="trial-end-panel">
+            <h3>🎪 Demo beendet</h3>
+            <p>Sie haben alle 10 Test-Drehungen aufgebraucht.<br>
+            Interesse an einer eigenen Digitalen Glücksrad-Lösung für Ihr Business?</p>
+            <a href="mailto:info@careermap.de?subject=Anfrage%20Spin-Wheel%20Lizenz" class="contact-btn">Jetzt Angebot anfordern</a>
+            <p style="margin-top: 15px; font-size: 0.8rem;">
+                <button onclick="resetTrial()" style="background: transparent; border: 1px solid var(--text-dim); color: var(--text-dim); font-size: 0.75rem; padding: 8px 15px;">Demo zurücksetzen</button>
+            </p>
+        </div>
+
+        <!-- Prize Legend -->
+        <div class="legend-panel">
+            <div class="legend-title">
+                <span>📊</span> Gewinnchancen
+            </div>
+            <div id="legendContent">
+                <!-- Dynamisch gefüllt -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div contenteditable="true">Siggy's Gemüse Kebap • Düsternortstraße 123 • Delmenhorst</div>
+            <div class="qr-hint" contenteditable="true">Powered by Careermap Interface • Trial Version</div>
+        </div>
+    </div>
+
+    <script>
+        // Konfiguration - Hier können Unternehmen ihre Preise anpassen
+        const config = {
+            businessName: "SIGGY'S KEBAP",
+            prizes: [
+                { text: "DÖNER 1€", color: "#00d4ff", prob: 25, type: "hot" },
+                { text: "GRATIS MENU", color: "#ff3366", prob: 10, type: "jackpot" },
+                { text: "50% RABATT", color: "#00cc66", prob: 20, type: "win" },
+                { text: "2 FÜR 1", color: "#ffd700", prob: 15, type: "win" },
+                { text: "FREI GETRÄNK", color: "#00d4ff", prob: 20, type: "win" },
+                { text: "NOCHMAL", color: "#555", prob: 10, type: "retry" }
+            ],
+            validDays: 30,
+            maxSpins: 10
+        };
+
+        let currentRotation = 0;
+        let isSpinning = false;
+        let spinsLeft = config.maxSpins;
+        let spinHistory = [];
+        
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const centerX = 170;
+        const centerY = 170;
+        const radius = 160;
+
+        // Initialisierung
+        document.getElementById('timestamp').textContent = new Date().toLocaleString('de-DE');
+        updateSpinCounter();
+        drawWheel();
+        renderLegend();
+        setValidUntil();
+
+        function updateSpinCounter() {
+            const counterEl = document.getElementById('spinsLeft');
+            const displayEl = document.getElementById('trialSpinsDisplay');
+            const counterDiv = document.getElementById('spinCounter');
+            
+            counterEl.textContent = spinsLeft;
+            displayEl.textContent = spinsLeft;
+            
+            // Visuelles Feedback bei wenigen Drehungen
+            if (spinsLeft <= 3) {
+                counterDiv.classList.add('warning');
+            } else {
+                counterDiv.classList.remove('warning');
+            }
+            
+            // Button deaktivieren wenn keine Drehungen mehr
+            if (spinsLeft <= 0) {
+                document.getElementById('spinBtn').disabled = true;
+                document.getElementById('trialInfo').style.display = 'none';
+                document.getElementById('trialEndPanel').classList.add('show');
+            } else {
+                document.getElementById('spinBtn').disabled = false;
+                document.getElementById('trialEndPanel').classList.remove('show');
+            }
+        }
+
+        function setValidUntil() {
+            const date = new Date();
+            date.setDate(date.getDate() + config.validDays);
+            document.getElementById('validDate').textContent = date.toLocaleDateString('de-DE');
+        }
+
+        function drawWheel(rotation = 0) {
+            ctx.clearRect(0, 0, 340, 340);
+            
+            const segmentAngle = 360 / config.prizes.length;
+            
+            config.prizes.forEach((prize, i) => {
+                const angle = (i * segmentAngle + rotation) * Math.PI / 180;
+                
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle);
+                
+                // Segment zeichnen
+                ctx.fillStyle = prize.color;
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius, 0, (segmentAngle) * Math.PI / 180);
+                ctx.lineTo(0, 0);
+                ctx.fill();
+                
+                // Segment-Border (Matrix-Style)
+                ctx.strokeStyle = 'rgba(0, 212, 255, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Text
+                ctx.rotate((segmentAngle / 2) * Math.PI / 180);
+                ctx.fillStyle = prize.type === 'retry' ? '#888' : '#fff';
+                ctx.font = 'bold 16px Inter';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0,0,0,0.8)';
+                ctx.shadowBlur = 4;
+                
+                // Text kürzen falls nötig
+                let displayText = prize.text;
+                if (displayText.length > 10) displayText = displayText.substring(0, 9) + '..';
+                
+                ctx.fillText(displayText, radius * 0.6, 0);
+                ctx.restore();
+            });
+            
+            // Innerer Ring (Dekoration)
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.2)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 80, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function spin() {
+            if (isSpinning || spinsLeft <= 0) {
+                if (spinsLeft <= 0) {
+                    document.getElementById('trialEndPanel').classList.add('show');
+                    // Scroll zum Panel
+                    document.getElementById('trialEndPanel').scrollIntoView({ behavior: 'smooth' });
+                }
+                return;
+            }
+            
+            isSpinning = true;
+            spinsLeft--;
+            updateSpinCounter();
+            
+            document.getElementById('resultPanel').classList.remove('show');
+            document.getElementById('wheelContainer').classList.remove('win-glow');
+
+            // Gewichtete Zufallsauswahl
+            const totalProb = config.prizes.reduce((sum, p) => sum + p.prob, 0);
+            let random = Math.random() * totalProb;
+            let selectedIndex = 0;
+            
+            for (let i = 0; i < config.prizes.length; i++) {
+                random -= config.prizes[i].prob;
+                if (random <= 0) {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+
+            // Zielwinkel berechnen (Segment nach oben = 270°)
+            const segmentAngle = 360 / config.prizes.length;
+            const targetRotation = 360 * 5 + (270 - (selectedIndex * segmentAngle + segmentAngle / 2));
+            
+            const startTime = Date.now();
+            const duration = 4000; // 4 Sekunden
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Ease-Out-Cubic
+                const ease = 1 - Math.pow(1 - progress, 3);
+                currentRotation = ease * targetRotation;
+                
+                drawWheel(currentRotation);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    spinHistory.push(config.prizes[selectedIndex]);
+                    showResult(selectedIndex);
+                }
+            }
+            
+            animate();
+        }
+
+        function showResult(index) {
+            isSpinning = false;
+            const prize = config.prizes[index];
+            const resultPanel = document.getElementById('resultPanel');
+            const prizeText = document.getElementById('prizeText');
+            const prizeCode = document.getElementById('prizeCode');
+            
+            prizeText.textContent = prize.text;
+            prizeText.style.color = prize.color;
+            
+            // Eindeutigen Code generieren
+            const code = generateCode(prize.type);
+            prizeCode.textContent = `CODE: ${code}`;
+            
+            resultPanel.classList.add('show');
+            
+            if (prize.type !== 'retry') {
+                document.getElementById('wheelContainer').classList.add('win-glow');
+            }
+            
+            // Wenn letzte Drehung, Hinweis anzeigen
+            if (spinsLeft === 0) {
+                setTimeout(() => {
+                    document.getElementById('trialEndPanel').classList.add('show');
+                    document.getElementById('trialEndPanel').scrollIntoView({ behavior: 'smooth' });
+                }, 2000);
+            }
+        }
+
+        function generateCode(type) {
+            const prefix = type === 'jackpot' ? 'JP' : type === 'hot' ? 'HT' : 'ST';
+            const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const date = new Date().getDate().toString().padStart(2, '0');
+            return `${prefix}-${date}${random}`;
+        }
+
+        function resetWheel() {
+            currentRotation = 0;
+            drawWheel(0);
+            document.getElementById('resultPanel').classList.remove('show');
+            document.getElementById('wheelContainer').classList.remove('win-glow');
+        }
+
+        function resetTrial() {
+            spinsLeft = config.maxSpins;
+            spinHistory = [];
+            updateSpinCounter();
+            resetWheel();
+            document.getElementById('trialInfo').style.display = 'block';
+            document.getElementById('trialEndPanel').classList.remove('show');
+        }
+
+        function renderLegend() {
+            const container = document.getElementById('legendContent');
+            const totalProb = config.prizes.reduce((sum, p) => sum + p.prob, 0);
+            
+            container.innerHTML = config.prizes.map(prize => `
+                <div class="legend-item">
+                    <div style="display:flex; align-items:center;">
+                        <span class="legend-color" style="background:${prize.color}"></span>
+                        <span>${prize.text}</span>
+                    </div>
+                    <span class="legend-prob">${prize.prob}%</span>
+                </div>
+            `).join('');
+        }
+
+        // Touch-Support
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            if (touchStartY - touchEndY > 50 && !isSpinning) { // Swipe up
+                spin();
+            }
+        });
+
+        // Keyboard Support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && !isSpinning) {
+                e.preventDefault();
+                spin();
+            }
+        });
+
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
